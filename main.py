@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
 Warhammer Search CLI
-Search for Warhammer boxes and figures across eBay, hobby stores, and Reddit.
+Search for Warhammer boxes and figures across eBay, hobby stores, Chile, and Reddit.
 
 Usage:
     python main.py "space marines"
-    python main.py "necrons" --sources stores reddit
+    python main.py "necrons" --sources chile ml
     python main.py "age of sigmar starter" --max 10 --export results.csv
 
 Sources:
-    ebay    eBay listings (requires free EBAY_APP_ID — register at developer.ebay.com)
-    stores  Goblin Gaming + Mighty Lancer Games (no credentials needed)
-    reddit  Reddit buy/sell posts (requires REDDIT_CLIENT_ID + REDDIT_CLIENT_SECRET)
+    ebay    eBay listings            (requires free EBAY_APP_ID — developer.ebay.com)
+    stores  UK hobby stores          (Goblin Gaming + Mighty Lancer, no credentials)
+    chile   Santiago / Chile stores  (Piedra Bruja, TopGames, Hangar 019 — no credentials)
+    ml      MercadoLibre Chile       (no credentials)
+    reddit  Reddit buy/sell posts    (requires REDDIT_CLIENT_ID + REDDIT_CLIENT_SECRET)
 """
 
 import argparse
@@ -24,13 +26,15 @@ from rich.table import Table
 from rich import box as rbox
 
 from scrapers import Listing
-from scrapers import ebay, hobby_stores, reddit
+from scrapers import ebay, hobby_stores, chile_stores, mercadolibre, reddit
 
 console = Console()
 
 SOURCE_MAP = {
     "ebay": ("eBay", ebay.search),
-    "stores": ("Hobby Stores", hobby_stores.search),
+    "stores": ("UK Hobby Stores", hobby_stores.search),
+    "chile": ("Chile Stores", chile_stores.search),
+    "ml": ("MercadoLibre CL", mercadolibre.search),
     "reddit": ("Reddit", reddit.search),
 }
 
@@ -96,7 +100,7 @@ def main() -> None:
         choices=list(SOURCE_MAP.keys()),
         default=list(SOURCE_MAP.keys()),
         metavar="SOURCE",
-        help="Sources: ebay stores reddit (default: all)",
+        help="Sources: ebay stores chile ml reddit (default: all)",
     )
     parser.add_argument(
         "--max",
